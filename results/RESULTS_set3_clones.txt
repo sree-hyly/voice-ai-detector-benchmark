@@ -1,4 +1,4 @@
-train: 340 clips; test: 1460 clips, 146 voices
+train: 340 clips; test: 1460 clips, 63 speaker groups
 
 == Same people, same sentences: share passed as human (protocol 1, ≤5% cut-off)
 humans                AI-restored (FLEURS-R)  original recordings
@@ -11,36 +11,61 @@ learned weighting                       20.0                 82.0
 
 == PROTOCOL 1: tuned on sets 1+2, graded on clone set 3
                combo            cut-off   AI caught  humans passed   AUC
-       Pellav2 alone           built-in 90% (87–93)    90% (88–92) 0.965
-       Pellav2 alone ≤5% humans flagged 96% (94–98)    77% (75–78) 0.965
-       Pellav2 alone ≤1% humans flagged 92% (89–95)    85% (83–87) 0.965
-VeriSpoof-Plus alone           built-in 81% (77–84)   99% (98–100) 0.971
-VeriSpoof-Plus alone ≤5% humans flagged 87% (84–90)    97% (94–98) 0.971
-VeriSpoof-Plus alone ≤1% humans flagged 77% (73–81)   99% (98–100) 0.971
-        either flags           built-in 94% (91–96)    89% (87–91) 0.975
-        either flags ≤5% humans flagged 96% (94–98)    85% (82–87) 0.975
-        either flags ≤1% humans flagged 94% (91–96)    89% (87–91) 0.975
+       Pellav2 alone           built-in 90% (85–93)    90% (88–92) 0.965
+       Pellav2 alone ≤5% humans flagged 96% (92–98)    77% (74–79) 0.965
+       Pellav2 alone ≤1% humans flagged 92% (88–95)    85% (83–88) 0.965
+VeriSpoof-Plus alone           built-in 81% (76–85)   99% (98–100) 0.971
+VeriSpoof-Plus alone ≤5% humans flagged 87% (83–91)    97% (94–99) 0.971
+VeriSpoof-Plus alone ≤1% humans flagged 77% (73–82)   99% (98–100) 0.971
+        either flags           built-in 94% (90–96)    89% (87–91) 0.975
+        either flags ≤5% humans flagged 96% (93–98)    85% (82–88) 0.975
+        either flags ≤1% humans flagged 94% (90–96)    89% (87–91) 0.975
       both must flag           built-in 74% (69–78) 100% (100–100) 0.976
-      both must flag ≤5% humans flagged 95% (92–97)    88% (86–90) 0.976
-      both must flag ≤1% humans flagged 91% (88–94)    96% (94–97) 0.976
-             average           built-in 90% (87–93)    96% (95–98) 0.980
-             average ≤5% humans flagged 96% (94–98)    86% (83–88) 0.980
-             average ≤1% humans flagged 94% (91–96)    89% (87–91) 0.980
-   learned weighting           built-in 96% (94–98)    83% (82–85) 0.978
-   learned weighting ≤5% humans flagged 97% (95–99)    82% (80–84) 0.978
-   learned weighting ≤1% humans flagged 95% (93–98)    85% (83–86) 0.978
+      both must flag ≤5% humans flagged 95% (91–98)    88% (86–91) 0.976
+      both must flag ≤1% humans flagged 91% (86–94)    96% (94–97) 0.976
+             average           built-in 90% (85–94)    96% (95–98) 0.980
+             average ≤5% humans flagged 96% (93–98)    86% (83–89) 0.980
+             average ≤1% humans flagged 94% (90–96)    89% (87–91) 0.980
+   learned weighting           built-in 96% (93–99)    83% (81–86) 0.978
+   learned weighting ≤5% humans flagged 97% (94–99)    82% (79–85) 0.978
+   learned weighting ≤1% humans flagged 95% (92–98)    85% (83–87) 0.978
 
 == PROTOCOL 2: tuned on other voices in set 3 (5-fold), graded on held-out voices
                combo            cut-off   AI caught humans passed   AUC
-       Pellav2 alone ≤5% humans flagged 85% (80–89)   95% (93–96) 0.965
-       Pellav2 alone ≤1% humans flagged 66% (62–71)   99% (98–99) 0.965
-VeriSpoof-Plus alone ≤5% humans flagged 89% (85–92)   95% (92–97) 0.971
-VeriSpoof-Plus alone ≤1% humans flagged 78% (74–82)  99% (98–100) 0.971
-        either flags ≤5% humans flagged 88% (84–91)   95% (93–96) 0.975
-        either flags ≤1% humans flagged 74% (69–79)   99% (98–99) 0.975
-      both must flag ≤5% humans flagged 92% (89–94)   95% (93–96) 0.976
-      both must flag ≤1% humans flagged 84% (80–87)  99% (98–100) 0.976
-             average ≤5% humans flagged 91% (88–94)   95% (93–96) 0.980
-             average ≤1% humans flagged 86% (82–89)  99% (98–100) 0.980
-   learned weighting ≤5% humans flagged 94% (92–96)   95% (93–96) 0.981
-   learned weighting ≤1% humans flagged 87% (83–90)  99% (98–100) 0.981
+       Pellav2 alone ≤5% humans flagged 84% (79–88)   95% (94–97) 0.965
+       Pellav2 alone ≤1% humans flagged 67% (61–72)  99% (98–100) 0.965
+VeriSpoof-Plus alone ≤5% humans flagged 89% (84–92)   95% (91–97) 0.971
+VeriSpoof-Plus alone ≤1% humans flagged 77% (72–81)  98% (96–100) 0.971
+        either flags ≤5% humans flagged 87% (82–91)   95% (94–97) 0.975
+        either flags ≤1% humans flagged 73% (67–79)  99% (98–100) 0.975
+      both must flag ≤5% humans flagged 91% (87–95)   95% (93–97) 0.976
+      both must flag ≤1% humans flagged 84% (79–88)  99% (98–100) 0.976
+             average ≤5% humans flagged 91% (86–94)   95% (94–97) 0.980
+             average ≤1% humans flagged 86% (81–90)  99% (98–100) 0.980
+   learned weighting ≤5% humans flagged 94% (90–96)   95% (93–97) 0.981
+   learned weighting ≤1% humans flagged 85% (80–90)  99% (98–100) 0.981
+
+== Protocol 2 over 10 random fold splits (mean, min-max, %)
+                            ai_caught             humans_passed            
+                                 mean   min   max          mean   min   max
+target combo                                                               
+≤5%    Pellav2 alone             84.0  84.0  84.0          95.0  95.0  95.0
+≤1%    Pellav2 alone             67.0  66.0  68.0          99.0  99.0  99.0
+≤5%    VeriSpoof-Plus alone      89.0  88.0  89.0          95.0  94.0  95.0
+≤1%    VeriSpoof-Plus alone      78.0  76.0  80.0          99.0  98.0  99.0
+≤5%    either flags              87.0  87.0  88.0          95.0  95.0  95.0
+≤1%    either flags              74.0  73.0  76.0          99.0  99.0  99.0
+≤5%    both must flag            92.0  91.0  92.0          95.0  95.0  95.0
+≤1%    both must flag            84.0  83.0  84.0          99.0  99.0  99.0
+≤5%    average                   91.0  91.0  91.0          95.0  94.0  95.0
+≤1%    average                   86.0  86.0  86.0          99.0  99.0  99.0
+≤5%    learned weighting         94.0  93.0  94.0          95.0  95.0  95.0
+≤1%    learned weighting         87.0  85.0  88.0          99.0  99.0  99.0
+
+== Protocol 1 at built-in cut-offs without people who were also in set 2 (1310 clips)
+Pellav2 alone          clones caught 91%  humans passed 89%
+VeriSpoof-Plus alone   clones caught 81%  humans passed 99%
+either flags           clones caught 94%  humans passed 88%
+both must flag         clones caught 74%  humans passed 100%
+average                clones caught 91%  humans passed 96%
+learned weighting      clones caught 97%  humans passed 83%

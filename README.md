@@ -2,7 +2,9 @@
 
 **Use case:** a card issuer's customer-service line. Some callers hand the call to an AI agent that speaks in a **clone of the caller's own voice**. The question is whether open models can tell the clone from the real person on the line.
 
-**What I tested, in three rounds:**
+**Full history with all results, newest first:** [WORK_LOG.md](WORK_LOG.md). **How to repeat it:** [METHODOLOGY.md](METHODOLOGY.md).
+
+**What I tested, in two rounds:**
 - **Broad round:** 9 free detectors (10 models, because ProSDD comes in two versions) on 340 clips of ordinary AI voices versus real callers.
 - **Hard round:** the two best detectors, **Pellav2** and **VeriSpoof-Plus**, plus four ways of combining them, on **1,460 clips of voice clones versus the real people who were cloned**. Every clip was heard in 5 call conditions.
 
@@ -10,26 +12,28 @@
 
 | If you… | Use | Clones caught | Real callers wrongly flagged |
 |---|---|---|---|
-| can tune on your own call audio, and may use non-commercial models | **Pellav2 + VeriSpoof-Plus combined** (average of their probabilities, or a learned weighting) | **86–87%** | **1 in 100** |
+| can tune on your own call audio, and may use non-commercial models | **Pellav2 + VeriSpoof-Plus combined** (average of their probabilities, or a learned weighting) | **85–86%** | **1 in 100** |
 | …and can accept more flags | same combination | **91–94%** | 5 in 100 |
 | can't tune, and just switch it on | **average** of the two at its built-in 50/50 point | **90%** | 4 in 100 |
-| need a **commercial** licence | **Pellav2 alone**, tuned on your own calls | 85% / 66% | 5 / 1 in 100 |
+| need a **commercial** licence | **Pellav2 alone**, tuned on your own calls | 84% / 67% | 5 / 1 in 100 |
 
 - **How these were measured:** cut-offs were tuned on *other people's* voices and graded on held-out people, with a person and their clone always kept together. The 95% ranges are in [the hard test](#hard-test-voice-clones-of-real-callers) below.
-- **The ranges in the table:** "86–87%" spans the average and the learned weighting. In the last row, "85% / 66%" is clones caught at 5 in 100 / 1 in 100 callers flagged.
+- **The ranges in the table:** "85–86%" spans the average and the learned weighting. In the last row, "84% / 67%" is clones caught at 5 in 100 / 1 in 100 callers flagged.
 - **Licences decide a lot here.** VeriSpoof-Plus is licensed for **non-commercial use only** (CC BY-NC 4.0). Using it in a bank's production system would need permission from its authors. Pellav2 is MIT-licensed, so commercial use is fine, but it's clearly weaker on clones.
-- **Hardest to catch: the newest open-source cloner, VoxCPM2.** Even the best combination caught only about half of its clones at 1 in 100 flagged. Mobile-phone audio and background chatter also cost the combinations 14–26 points compared with clean audio.
-- **Calling a clip AI if *either* model flags it doesn't help.** That rule caught 74% at 1 in 100 flagged, fewer than VeriSpoof alone (78%). It looked promising in round 1, but proper testing showed it isn't.
+- **Hardest to catch: the newest open-source cloner, VoxCPM2.** Even the best combination caught only about half of its clones at 1 in 100 flagged. Mobile-phone audio and background chatter also cost the combinations 16–28 points compared with clean audio.
+- **Calling a clip AI if *either* model flags it doesn't help.** That rule caught 73% at 1 in 100 flagged, no better than VeriSpoof alone (77%). It looked promising in round 1, but proper testing showed it isn't.
 - **Possible problem for real callers whose audio is AI-cleaned.** Real voices that had been "restored" by an AI audio-cleanup model were flagged far more often (Pellav2 passed 17% of them, versus 75% of the untouched originals). Phones and calling apps with AI noise suppression might cause the same false alarms. Test this on your own callers before rolling anything out.
 
 ## Hard test: voice clones of real callers
 
-### What's in it: 146 real people and a clone of each, in 5 call conditions (1,460 clips)
+### What's in it: 146 real recordings and a clone of each, in 5 call conditions (1,460 clips)
+
+**Recordings, not people:** the 56 caller recordings are 51 people, 13 of whom were also in set 2. The 90 sentence recordings have no published speaker IDs; voice matching suggests roughly 12–27 readers. An earlier version of this page wrongly said 146 people and grouped by recording. The results below are regraded by speaker.
 
 | Real people | Their clones |
 |---|---|
-| **90 people reading sentences**: the original recordings from [FLEURS](https://huggingface.co/datasets/google/fleurs) | Commercial clones made from these same people by **ElevenLabs v3** (instant clone), **Cartesia sonic** and **Qwen3-TTS** (30 each), from [this comparison dataset](https://huggingface.co/datasets/jaeyong2/cartesia-sonic-preview-ztts1-zero-shot). The source dataset rates their voice match at 0.94–0.97 out of 1. |
-| **56 real callers** from role-played customer-service calls ([AppTek](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues), 14 English accents, none used in round 1) | Clones made here with three open-source cloning tools: **Chatterbox** (19), **F5-TTS** (19) and **VoxCPM2** (18). Each was cloned from 10 seconds of the **caller's own call audio**, taken from the other half of the call than the test clip. Each clone says a customer-service line ("I think my card was stolen…", "Sure, my date of birth is…"). Whisper transcription confirmed every clone says its line (93–96% of words matched). |
+| **90 recordings of people reading sentences**: the original recordings from [FLEURS](https://huggingface.co/datasets/google/fleurs) | Commercial clones made from these same people by **ElevenLabs v3** (instant clone), **Cartesia sonic** and **Qwen3-TTS** (30 each), from [this comparison dataset](https://huggingface.co/datasets/jaeyong2/cartesia-sonic-preview-ztts1-zero-shot). The source dataset rates their voice match at 0.94–0.97 out of 1. |
+| **56 recordings of real callers (51 people)** from role-played customer-service calls ([AppTek](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues), 14 English accents) | Clones made here with three open-source cloning tools: **Chatterbox** (19), **F5-TTS** (19) and **VoxCPM2** (18). Each was cloned from 10 seconds of the **caller's own call audio**, taken from the other half of the call than the test clip. Each clone says a customer-service line ("I think my card was stolen…", "Sure, my date of birth is…"). Whisper heard 93–96% of the expected words on average per tool (lowest single clip: 64%). |
 
 Every clip, real or clone, was then put through 5 call conditions:
 - **as recorded**
@@ -52,20 +56,20 @@ Every clip, real or clone, was then put through 5 call conditions:
 
 **Two ways to tune and grade them:**
 - **Protocol 1, "switch it on":** tune on the easier rounds (sets 1 and 2), then face the clones.
-- **Protocol 2, "tune on your own calls":** five-fold cross-validation inside the clone set. A person and their clone are always in the same fold, so no voice is ever tuned on and graded on.
+- **Protocol 2, "tune on your own calls":** five-fold cross-validation inside the clone set. Clips are grouped by speaker: published IDs for callers, and 12 coarse groups estimated by voice matching for readers. Each group stays in one fold.
 
-**Cut-offs** are set so that at most 5% or 1% of the *tuning* set's real people would be flagged. **Ranges** are 95% bootstrap ranges that resample whole people.
+**Cut-offs** are set so that at most 5% or 1% of the *tuning* set's real people would be flagged. **Ranges** are 95% bootstrap ranges that resample whole speaker groups.
 
 ### Results, protocol 2 (tuned on other voices, graded on held-out voices)
 
 | Option | Clones caught, ≤5% flagged | Real people passed | Clones caught, ≤1% flagged | Real people passed |
 |---|---|---|---|---|
-| Pellav2 alone | 85% (80–89) | 95% | 66% (62–71) | 99% |
-| VeriSpoof-Plus alone | 89% (85–92) | 95% | 78% (74–82) | 99% |
-| either flags | 88% (84–91) | 95% | 74% (69–79) | 99% |
-| both must flag | 92% (89–94) | 95% | 84% (80–87) | 99% |
-| **average** | 91% (88–94) | 95% | **86% (82–89)** | 99% |
-| **learned weighting** | **94% (92–96)** | 95% | **87% (83–90)** | 99% |
+| Pellav2 alone | 84% (79–88) | 95% | 67% (61–72) | 99% |
+| VeriSpoof-Plus alone | 89% (84–92) | 95% | 77% (72–81) | 98% |
+| either flags | 87% (82–91) | 95% | 73% (67–79) | 99% |
+| both must flag | 91% (87–95) | 95% | 84% (79–88) | 99% |
+| **average** | 91% (86–94) | 95% | **86% (81–90)** | 99% |
+| **learned weighting** | **94% (90–96)** | 95% | **85% (80–90)** | 99% |
 
 ![Clones caught at 1 in 100 flagged](results/plots/set3_combo_summary.png)
 
@@ -100,24 +104,24 @@ The dashed line combines the two scores and separates the groups better than eit
 
 | Clone source | Pellav2 | VeriSpoof-Plus | average | learned weighting |
 |---|---|---|---|---|
-| F5-TTS | 92% | 94% | 98% | 96% |
-| Chatterbox | 85% | 88% | 96% | 96% |
-| ElevenLabs v3 | 83% | 84% | 93% | 93% |
-| Cartesia sonic | 58% | 73% | 87% | 89% |
-| Qwen3-TTS | 63% | 77% | 87% | 86% |
-| **VoxCPM2** | **12%** | 52% | 47% | 56% |
+| F5-TTS | 88% | 93% | 98% | 96% |
+| Chatterbox | 85% | 87% | 95% | 95% |
+| ElevenLabs v3 | 83% | 83% | 93% | 92% |
+| Cartesia sonic | 59% | 69% | 88% | 85% |
+| Qwen3-TTS | 65% | 75% | 85% | 83% |
+| **VoxCPM2** | **11%** | 54% | 48% | 58% |
 
 | Call condition | Pellav2 | VeriSpoof-Plus | average | learned weighting |
 |---|---|---|---|---|
 | as recorded | 91% | 99% | 95% | 99% |
-| internet call (Opus) | 82% | 77% | 89% | 91% |
+| internet call (Opus) | 82% | 77% | 89% | 87% |
 | landline | 39% | 87% | 88% | 92% |
-| mobile (AMR-NB) | 53% | 70% | 76% | 78% |
-| mobile + background chatter | 66% | 58% | 81% | 73% |
+| mobile (AMR-NB) | 53% | 67% | 76% | 77% |
+| mobile + background chatter | 68% | 53% | 79% | 71% |
 
-**Real people passed** at this setting: 94–100% in every condition. Background chatter was lowest for every option: Pellav2 94%, VeriSpoof 98%, average 96%.
+**Real people passed** at this setting: 95–100% in every condition. Background chatter was lowest for every option: Pellav2 95%, VeriSpoof 97%, average 96%.
 
-**Small groups move in big steps:** each clone tool has 18–30 people and each condition has 146 people per side, so one person shifts a tool's figure by 3–6 points.
+**Small groups move in big steps:** each clone tool has only 18–30 clones, each heard in 5 conditions.
 
 ### Side finding: AI-cleaned human audio gets flagged
 
@@ -134,8 +138,8 @@ These are the same people and sentences. The only difference is whether the audi
 ### Limits of the hard test
 
 - **Simulated conditions:** the call conditions are produced with real codecs, but not over a real network.
-- **Read speech:** the 90 FLEURS people read sentences, so they aren't on a call. The 56 AppTek callers are on role-played calls.
-- **Old-style cloners only:** clones are made from 10 s of audio and say short lines. Agents that respond in real time, or newer cloners than VoxCPM2, weren't tested.
+- **Read speech:** the 90 FLEURS recordings are people reading sentences, not talking on a call. The 56 AppTek recordings are role-played calls.
+- **Fixed lines only:** clones are made from 10 s of audio and say short lines. Agents that respond in real time, or newer cloners than VoxCPM2, weren't tested.
 - **Training data unknown:** Pellav2's training data is private, and VeriSpoof-Plus lists only some of its training sets. Either may have seen some of these cloning tools during training.
 - **One voice per tool:** each voice was cloned by one tool, so the per-tool comparison isn't on identical voices.
 
@@ -148,7 +152,7 @@ These are the same people and sentences. The only difference is whether the audi
 | 3 | [NII XLS-R 2B](https://huggingface.co/nii-yamagishilab/xls-r-2b-anti-deepfake) | Non-commercial use, and AI voices over **phone lines** are your main worry. | **Must** use about **-7**. At the built-in 0 it lets most AI through. |
 | 4 | [NII MMS 1B](https://huggingface.co/nii-yamagishilab/mms-1b-anti-deepfake) | A smaller backup for #3. | About -6. |
 
-**Not recommended:** AASIST, W2V2-AASIST, SONAR, ProSDD (both versions), wav2vec2-XLSR. On these calls they did no better than a coin flip, and most did worse. They were trained mainly on the 2019 ASVspoof benchmark, a collection of studio-quality recordings, and they mistake ordinary call audio for AI.
+**Not recommended:** AASIST, W2V2-AASIST, SONAR, ProSDD (both versions), wav2vec2-XLSR. Most did no better than a coin flip. wav2vec2-XLSR was inconsistent: it separated set 2 fairly well (0.86) but failed on set 1 (0.44). Several were trained on the ASVspoof research collections, which may be why ordinary call audio confuses them.
 
 **The one big weakness every model shares:** an AI voice sent through a phone line is much harder to catch. On set 1, ElevenLabs v4 voices went from 95% caught (Pellav2) to 60% once sent through a phone line. VeriSpoof-Plus fell from 100% to 35%. If you're screening phone calls, test on audio from your own phone system before trusting any of these numbers.
 
@@ -157,7 +161,7 @@ These are the same people and sentences. The only difference is whether the audi
 | | Real people | AI voices |
 |---|---|---|
 | **Set 1** (108 clips) | 40 clips from [CallHome](https://huggingface.co/datasets/BrunoHays/callhome-telephony): real family phone calls on 1990s landlines. | 34 clips: ElevenLabs v4 (20), ElevenLabs multilingual v2 (6), and Microsoft Edge voices reading phone-agent lines I wrote (8). Each AI clip also has a phone-line copy, 68 AI clips in all. |
-| **Set 2** (232 clips) | 56 clips from [AppTek call-centre dialogues](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues): real people in role-played customer-service calls over an internet calling platform, 4 speakers from each of 14 English accents. Each also has a phone-line copy, 112 human clips in all. | 60 clips from [this comparison dataset](https://huggingface.co/datasets/jaeyong2/cartesia-sonic-preview-ztts1-zero-shot), 15 each from Cartesia sonic, OpenAI gpt-4o-mini-tts, ElevenLabs v3 and Qwen3-TTS. Each also has a phone-line copy, 120 AI clips in all. |
+| **Set 2** (232 clips) | 56 clips from [AppTek call-centre dialogues](https://huggingface.co/datasets/apptek-com/apptek_callcenter_dialogues): real people in role-played customer-service calls over an internet calling platform, 4 recordings from each of 14 English accents (49 people). Each also has a phone-line copy, 112 human clips in all. | 60 clips from [this comparison dataset](https://huggingface.co/datasets/jaeyong2/cartesia-sonic-preview-ztts1-zero-shot), 15 each from Cartesia sonic, OpenAI gpt-4o-mini-tts, ElevenLabs v3 and Qwen3-TTS. Each also has a phone-line copy, 120 AI clips in all. |
 
 - **Clip length:** each clip is the loudest 6 seconds of a recording, which is mostly speech. A few set-2 AI clips are shorter (4.2 s minimum) because the whole recording was shorter.
 - **The phone line is simulated:** 8 kHz audio, only the 300–3400 Hz voice band kept, and the 8-bit compression landlines use. It is not a real call.
@@ -235,7 +239,7 @@ Share of clips judged correctly, using the cut-off tuned on both sets together. 
 | Real callers, CallHome landline (40) | 100% | 98% | 95% | 92% |
 | Real callers, AppTek, 14 accents (56 + 56 phone-line copies) | 75–100% per accent | 50–100% per accent | 50–100% per accent | 75–100% per accent |
 
-**Accent results are too thin to judge.** For each model, a few accents dropped to 50–75% (Singapore, Chinese, Welsh and Canadian English). But with 4 speakers per accent I can't tell real accent bias from chance.
+**Accent results are too thin to judge.** For each model, a few accents dropped to 50–75% (Singapore, Chinese, Welsh and Canadian English). But with 4 recordings per accent I can't tell real accent bias from chance.
 
 ## Combining Pellav2 and VeriSpoof-Plus
 
@@ -246,12 +250,12 @@ An early quick check of "either model flags" looked promising on sets 1 and 2. P
 The [Speech Anti-Spoofing Arena](https://huggingface.co/SpeechAntiSpoofingBenchmarks) publishes each model's score for every clip of its test datasets. I ran 8 of the models through my setup on 24 of those same clips, from the In-the-Wild dataset, and compared ranking orders. 1.0 means the identical order.
 
 - **Six models matched almost exactly** (0.99–1.00).
-- **The two NII models matched less closely** (0.83 and 0.92). My NII setup follows NII's own evaluation code line by line, so the difference is in how the Arena ran them.
+- **The two NII models matched less closely** (0.83 and 0.92). My NII setup uses the same input handling as NII's evaluation code, but I did not find the cause of the mismatch. It could be my setup.
 - **The other two models couldn't be checked this way:** the Arena publishes no scores for wav2vec2-XLSR or VeriSpoof-Plus.
 
 Full figures: [results/parity_check.csv](results/parity_check.csv).
 
-**Bridge for older models.** SONAR, W2V2-AASIST and both NII models were built with an older library (fairseq) that no longer installs. `vad_bench/w2v2_bridge.py` loads their weights into the current standard version of the same network. A unit test confirms the loaded network gives identical output to the original.
+**Bridge for older models.** SONAR, W2V2-AASIST and both NII models were built with an older library (fairseq) that no longer installs. `vad_bench/w2v2_bridge.py` loads their weights into the current standard version of the same network. A unit test confirms the weights are renamed consistently. It does not compare against fairseq itself; the published-score check above is the evidence for that.
 
 **VeriSpoof-Plus on a Mac.** It is written for NVIDIA graphics cards. Here it runs at full precision on a Mac instead, with its maths unchanged.
 
@@ -302,11 +306,12 @@ uv pip install --python cloners/.venv-voxcpm/bin/python voxcpm
 for e in chatterbox f5 voxcpm; do cloners/.venv-$e/bin/python cloners/clone.py $e; done
 .venv/bin/python scripts/build_set_c.py      # 5 call conditions
 .venv/bin/python scripts/fleurs_originals.py # swap restored recordings for the originals
+.venv/bin/python scripts/speaker_groups.py   # which recordings share a person
 .venv/bin/python scripts/run_all.py --set c --only Pellav2 VeriSpoof-Plus
 .venv/bin/python scripts/run_all.py --set c-orig --only Pellav2 VeriSpoof-Plus
 .venv/bin/python scripts/analyze_combo.py && .venv/bin/python scripts/plot_combo.py
 
-.venv/bin/python -m pytest -q tests          # 95 tests
+.venv/bin/python -m pytest -q tests          # 100 tests
 ```
 
 The audio isn't in this repo, because of its source licences, and the cloned voices are deliberately not published. The manifests in `data/clips*/manifest.csv` list every clip, and the `prepare_data` scripts rebuild them.

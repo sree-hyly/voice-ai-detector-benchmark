@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from vad_bench.combo import COMBOS, bootstrap_ci, cv_predictions, fit_combo, operating_points  # noqa: E402
 from vad_bench.metrics import auc  # noqa: E402
+from vad_bench.speakers import apply_speakers  # noqa: E402
 
 BUILT_IN = {"Pellav2 alone": 0.0, "VeriSpoof-Plus alone": 0.0}  # rule combos and learned weighting: 0.5
 N_BOOT = 500
@@ -52,7 +53,10 @@ train = pd.concat([pairs("results/scores.csv", "s1"), pairs("results/scores_b.cs
 c_all = pairs("results/scores_c.csv", "s3")
 restored = c_all[c_all.kind == "fleurs"]  # AI-restored FLEURS-R humans: reported separately, not in the test
 test = pd.concat([c_all[c_all.kind != "fleurs"], pairs("results/scores_c_orig.csv", "s3")], ignore_index=True)
-print(f"train: {len(train)} clips; test: {len(test)} clips, {test.voice_id.nunique()} voices")
+speakers = pd.read_csv(ROOT / "data/clips_c/speakers.csv")  # scripts/speaker_groups.py
+test = test.merge(speakers[["voice_id", "also_in_set2"]].drop_duplicates("voice_id"), on="voice_id", how="left")
+test = apply_speakers(test, speakers)
+print(f"train: {len(train)} clips; test: {len(test)} clips, {test.voice_id.nunique()} speaker groups")
 
 # ---------------- protocol 1
 rows, cond = [], []
@@ -107,3 +111,21 @@ for title, p in [("PROTOCOL 1: tuned on sets 1+2, graded on clone set 3", p1),
                         "AI caught": [f(*r) for r in zip(p.ai_caught, p.ai_lo, p.ai_hi)],
                         "humans passed": [f(*r) for r in zip(p.humans_passed, p.hu_lo, p.hu_hi)],
                         "AUC": p.auc.round(3)}).to_string(index=False))
+
+# ---------------- how much do the headline numbers move with the random fold split, and with people seen in set 2?
+rows = []
+for name in COMBOS:
+    for seed in range(10):
+        o = cv_predictions(test, name, k=5, seed=seed)
+        for kind, col in [("≤5%", "cutoff_5"), ("≤1%", "cutoff_1")]:
+            a, h = rates(o, (o.score >= o[col]).values)
+            rows.append({"combo": name, "target": kind, "seed": seed, "ai_caught": a, "humans_passed": h})
+sd = pd.DataFrame(rows)
+sd.to_csv(ROOT / "results/combo_protocol2_seeds.csv", index=False)
+print("\n== Protocol 2 over 10 random fold splits (mean, min-max, %)")
+print(sd.groupby(["target", "combo"], sort=False)[["ai_caught", "humans_passed"]].agg(["mean", "min", "max"]).mul(100).round(0).to_string())
+fresh = test[~test.also_in_set2.astype(bool)]
+print(f"\n== Protocol 1 at built-in cut-offs without people who were also in set 2 ({len(fresh)} clips)")
+for name in COMBOS:
+    a, h = rates(fresh, fit_combo(name, train)(fresh) >= BUILT_IN.get(name, 0.5))
+    print(f"{name:22s} clones caught {a:.0%}  humans passed {h:.0%}")
